@@ -3,10 +3,10 @@ import path from "node:path";
 
 const SKILLS_DIR = "src/pages/build-with-ai";
 const RAW_SKILLS_DIR = "public/skills";
-const RAW_BASE =
-  "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/templates/base/.agents/skills";
-const GITHUB_API =
-  "https://api.github.com/repos/scaffold-eth/scaffold-eth-2/contents/templates/base/.agents/skills";
+const RAW_BASE = "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/templates/base/.agents/skills";
+const LOCKFILE_URL =
+  "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/templates/base/skills-lock.json";
+const GITHUB_API = "https://api.github.com/repos/scaffold-eth/scaffold-eth-2/contents/templates/base/.agents/skills";
 
 export type Skill = {
   name: string;
@@ -33,11 +33,21 @@ function whenToUse(description: string): string {
   return description.split(". Use when")[0];
 }
 
+async function getExternalSkillNames(): Promise<Set<string>> {
+  const res = await fetch(LOCKFILE_URL);
+  if (res.status === 404) return new Set();
+  if (!res.ok) {
+    throw new Error(`Failed to fetch skills-lock.json (${res.status})`);
+  }
+  const lock = (await res.json()) as { skills?: Record<string, unknown> };
+  return new Set(Object.keys(lock.skills ?? {}));
+}
+
 async function getSkillNames(): Promise<string[]> {
-  const res = await fetch(GITHUB_API);
+  const [res, externalSkills] = await Promise.all([fetch(GITHUB_API), getExternalSkillNames()]);
   if (!res.ok) return [];
   const dirs = (await res.json()) as { name: string; type: string }[];
-  return dirs.filter((d) => d.type === "dir").map((d) => d.name);
+  return dirs.filter((d) => d.type === "dir" && !externalSkills.has(d.name)).map((d) => d.name);
 }
 
 async function fetchAndWriteSkill(name: string): Promise<Skill | null> {
@@ -53,9 +63,7 @@ async function fetchAndWriteSkill(name: string): Promise<Skill | null> {
 
   // Extract description for Vocs meta
   const descMatch = raw.match(/description:\s*"([^"]+)"/);
-  const shortDesc = descMatch
-    ? whenToUse(descMatch[1])
-    : `${name} skill for Scaffold-ETH 2`;
+  const shortDesc = descMatch ? whenToUse(descMatch[1]) : `${name} skill for Scaffold-ETH 2`;
   // The table header supplies "Use it when"; the page meta stands alone, so it needs it too
   const metaDesc = descMatch && /^Use when /i.test(descMatch[1]) ? `Use it when ${shortDesc}` : shortDesc;
 
@@ -76,12 +84,7 @@ async function fetchAndWriteSkill(name: string): Promise<Skill | null> {
 }
 
 function writeSkillsOverview(skills: Skill[]) {
-  const rows = skills
-    .map(
-      (s) =>
-        `| [**${s.title}**](/build-with-ai/${s.name}) | ${s.shortDesc} |`,
-    )
-    .join("\n");
+  const rows = skills.map((s) => `| [**${s.title}**](/build-with-ai/${s.name}) | ${s.shortDesc} |`).join("\n");
 
   fs.writeFileSync(
     path.join(SKILLS_DIR, "skills.md"),
@@ -125,9 +128,7 @@ function readExistingSkills(): Skill[] | null {
   // Read sidebar info from existing files
   const files = fs
     .readdirSync(SKILLS_DIR)
-    .filter(
-      (f) => f.endsWith(".md") && !["skills.md", "agents-md.md"].includes(f),
-    );
+    .filter((f) => f.endsWith(".md") && !["skills.md", "agents-md.md"].includes(f));
 
   if (files.length === 0) return null;
 
