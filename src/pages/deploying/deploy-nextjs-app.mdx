@@ -81,7 +81,7 @@ To add a custom chain that's not in viem/chains, see the recipe, [Add a custom c
 
 #### - pollingInterval
 
-The interval in milliseconds at which your front-end application polls the RPC servers for fresh data. _Note that this setting does not affect the local network._
+The interval in milliseconds at which your front-end application polls the RPC servers for fresh data. It also sets how often a contract address with no code yet is checked again, on every network, so a `yarn deploy` is picked up without a reload. Other polling on the local network ignores this setting and uses viem's default of 4000 ms.
 
 #### - alchemyApiKey
 
