@@ -8,6 +8,10 @@ const LOCKFILE_URL =
   "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/templates/base/skills-lock.json";
 const GITHUB_API = "https://api.github.com/repos/scaffold-eth/scaffold-eth-2/contents/templates/base/.agents/skills";
 
+// ETHSkills that scaffold-eth/scaffold-eth-2#1375 patched and dropped from skills-lock.json
+// until austintgriffith/ethskills#187 merges. Remove once they're back in the lockfile.
+const UNTRACKED_EXTERNAL_SKILLS = ["frontend-playbook", "noir", "orchestration", "qa"];
+
 export type Skill = {
   name: string;
   title: string;
@@ -40,7 +44,7 @@ async function getExternalSkillNames(): Promise<Set<string>> {
     throw new Error(`Failed to fetch skills-lock.json (${res.status})`);
   }
   const lock = (await res.json()) as { skills?: Record<string, unknown> };
-  return new Set(Object.keys(lock.skills ?? {}));
+  return new Set([...Object.keys(lock.skills ?? {}), ...UNTRACKED_EXTERNAL_SKILLS]);
 }
 
 async function getSkillNames(): Promise<string[]> {
