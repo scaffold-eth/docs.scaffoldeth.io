@@ -69,10 +69,10 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         It will automatically store your private key in Hardhat's encrypted keystore. The default key name is `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY`.
 
-        Hardhat will prompt you to set a password the first time you use the keystore. <u>**Make sure to remember this password as you'll need it for future deployments and account queries.**</u>
+        You will be prompted to set a password the first time you use the keystore. <u>**Make sure to remember this password as you'll need it for future deployments and account queries.**</u>
 
         :::info
-        All your Scaffold-ETH 2 Hardhat projects share the same deployer account by default. To use a different account, change `deployerKeyName` in `packages/hardhat/hardhat.config.ts` before generating or importing a key. Check out the code [here](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/templates/solidity-frameworks/hardhat/packages/hardhat/scripts/keystoreHelpers.ts).
+        By default, you use the same deployer account across all your Scaffold-ETH 2 Hardhat projects. If you prefer to use a different account, you can change `deployerKeyName` in `packages/hardhat/hardhat.config.ts` before generating or importing a key. Check out the code [here](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/templates/solidity-frameworks/hardhat/packages/hardhat/scripts/keystoreHelpers.ts).
         :::
 
         If you prefer to **import your private key**, run:
@@ -81,7 +81,7 @@ The deployer account is the account that will deploy your contracts. Additionall
         yarn account:import
         ```
 
-        Hardhat will prompt you to paste your private key and enter your keystore password. It will store your private key in the same encrypted keystore.
+        You will get prompted to paste your private key and enter your keystore password. It will store your encrypted private key in Hardhat's keystore.
 
         :::warning
         If the key already exists, `yarn generate` and `yarn account:import` will stop before prompting you. You can pass `--force` to overwrite the key for **all projects that use it**.
@@ -93,10 +93,10 @@ The deployer account is the account that will deploy your contracts. Additionall
         yarn account
         ```
 
-        If you use the keystore, you'll need to enter your password to view the account information and balances.
+        You will need to enter your password to decrypt the private key and view the account information and balances.
 
         :::info
-        If you set `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` as an environment variable, it overrides the keystore for `yarn account`, `yarn account:reveal-pk` and live deployments. In CI, use a secret to set this variable. Keep your private key out of `.env`.
+        If you set `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` as an environment variable, it overrides the keystore for `yarn account`, `yarn account:reveal-pk` and live deployments. You won't be prompted for your keystore password. In CI, you can set this variable using a secret. Keep your private key out of `.env`.
         :::
 
         <details>
@@ -108,7 +108,7 @@ The deployer account is the account that will deploy your contracts. Additionall
             yarn account:reveal-pk
             ```
 
-            If you use the keystore, Hardhat will prompt you to enter your keystore password. The command will then display your private key in the terminal.
+            You will be prompted to enter your keystore password. The command will then display your private key in the terminal.
 
             This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
 
@@ -192,7 +192,7 @@ The deployer account is the account that will deploy your contracts. Additionall
         :::note
         When deploying to a live network, you'll be prompted to confirm the deployment. You can skip this confirmation with the `--skip-prompts` flag.
 
-        If you haven't configured a deployer account, you'll get a `No deployer account found` error. Hardhat won't fall back to account #0 on live networks.
+        If you haven't configured a deployer account, you'll get a `No deployer account found` error. Live deployments no longer fall back to Hardhat account #0.
         :::
 
     </Tab>
