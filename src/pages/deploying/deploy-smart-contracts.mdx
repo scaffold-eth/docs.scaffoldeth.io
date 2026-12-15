@@ -57,33 +57,35 @@ The deployer account is the account that will deploy your contracts. Additionall
 
     <Tab title="Hardhat">
 
-        Hardhat's encrypted keystore belongs to your user account. By default, your Scaffold-ETH 2 Hardhat projects share the key named `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY`.
+        :::note
+        If your Hardhat keystore already contains this project's deployer key, you can skip the following steps.
+        :::
 
-        If you already have a deployer, **check its address and balances** before you create another account.
-
-        ```bash
-        yarn account
-        ```
-
-        For a separate deployer, change `deployerKeyName` in `packages/hardhat/hardhat.config.ts` before you generate or import an account.
-
-        **Generate a new account** with this command.
+        Run this command to **generate a new keystore account**.
 
         ```bash
         yarn generate
         ```
 
-        Or **import an existing private key**. Paste the key when prompted.
+        If you prefer to **import your private key**, run this command. Paste the key when prompted.
 
         ```bash
         yarn account:import
         ```
 
-        Both commands store your private key in the keystore under the name set by `deployerKeyName`. Set a keystore password on first use. You'll need it to check your balance and deploy to live networks.
+        Both commands store your private key in Hardhat's encrypted keystore under `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` by default. Set a keystore password on first use. You'll need it to check your balance and deploy to live networks.
 
         :::warning
+        By default, all Scaffold-ETH 2 Hardhat projects under your user account share this key. For a separate deployer, change `deployerKeyName` in `packages/hardhat/hardhat.config.ts` before you generate or import an account.
+
         If the key already exists, both commands stop before asking for a password or private key. Add `--force` only if you want to replace the key for **every project that uses it**.
         :::
+
+        Run this command to **check your account address and balances**.
+
+        ```bash
+        yarn account
+        ```
 
         By default, `yarn account`, `yarn account:reveal-pk`, and live deployments read the key from the keystore. An environment variable with the same name as the key takes precedence. In CI, set `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` from a secret. Keep the private key out of `.env`.
 
