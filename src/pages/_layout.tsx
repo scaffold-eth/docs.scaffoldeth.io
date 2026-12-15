@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
 
+// Vocs 2.14 / Waku rc.5 production builds 500 ("Invalid element: layout:/")
+// with any static consumer _layout, even an empty one. Dev is fine.
+// Rendering it per request avoids the bug.
+export const getConfig = async () => ({ render: "dynamic" }) as const;
+
 // Site-wide head injection. React 19 hoists the async <script> into <head>;
 // the inline script seeds the Plausible queue and calls plausible.init().
 export default function RootLayout({ children }: { children: ReactNode }) {
