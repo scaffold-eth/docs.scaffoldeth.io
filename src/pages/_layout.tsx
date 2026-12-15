@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { chosenTabScript } from "../tabs-script";
 
 // Vocs 2.14 / Waku rc.5 production builds 500 ("Invalid element: layout:/")
 // with any static consumer _layout, even an empty one. Dev is fine.
@@ -41,11 +40,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         For AI agents: a full documentation index is available at{" "}
         <a href="/llms.txt">/llms.txt</a>.
       </div>
-      {/* Shows the reader's Hardhat/Foundry tab before paint (src/tabs.tsx). */}
-      <script
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: own code, no user input
-        dangerouslySetInnerHTML={{ __html: chosenTabScript("dev-tool") }}
-      />
       {children}
     </>
   );
