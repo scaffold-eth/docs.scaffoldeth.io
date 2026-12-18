@@ -37,8 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           borderWidth: 0,
         }}
       >
-        For AI agents: a full documentation index is available at{" "}
-        <a href="/llms.txt">/llms.txt</a>.
+        For AI agents: a full documentation index is available at <a href="/llms.txt">/llms.txt</a>.
       </div>
       {children}
     </>
