@@ -23,6 +23,7 @@ Scaffold-ETH 2 comes with a selection of predefined networks. To add your custom
         networks: {
             // ... other networks
             base: {
+                type: "http",
                 url: "https://mainnet.base.org",
                 accounts: [deployerPrivateKey]
             },
@@ -56,18 +57,22 @@ The deployer account is the account that will deploy your contracts. Additionall
 
     <Tab title="Hardhat">
 
+        :::note
+        If you already have a deployer account in Hardhat's global keystore, you can skip the following steps.
+        :::
+
         You can **generate a random account / private key** by running:
 
         ```bash
         yarn generate
         ```
 
-        It will automatically add the encrypted private key (`DEPLOYER_PRIVATE_KEY_ENCRYPTED`) in your `.env` file.
+        It will automatically store your private key in Hardhat's encrypted keystore. The default key name is `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY`.
 
-        You will be prompted to enter a password which will be used to encrypt your private key. <u>**Make sure to remember this password as you'll need it for future deployments and account queries.**</u>
+        You will be prompted to set a password the first time you use the keystore. <u>**Make sure to remember this password as you'll need it for future deployments and account queries.**</u>
 
         :::info
-        We are only storing the plain private key in memory, it's never stored in disk files for security reasons. Checkout the code [here](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/templates/solidity-frameworks/hardhat/packages/hardhat/scripts/generateAccount.ts).
+        By default, you use the same deployer account across all your Scaffold-ETH 2 Hardhat projects. If you prefer to use a different account, you can change `deployerKeyName` in `packages/hardhat/hardhat.config.ts` before generating or importing a key. Check out the code [here](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/templates/solidity-frameworks/hardhat/packages/hardhat/scripts/keystoreHelpers.ts).
         :::
 
         If you prefer to **import your private key**, run:
@@ -76,7 +81,11 @@ The deployer account is the account that will deploy your contracts. Additionall
         yarn account:import
         ```
 
-        You will get prompted to paste your private key and set the encryption password. It will store your encrypted private key in your `.env` file.
+        You will get prompted to paste your private key and enter your keystore password. It will store your encrypted private key in Hardhat's keystore.
+
+        :::warning
+        If the key already exists, `yarn generate` and `yarn account:import` will stop before prompting you. You can pass `--force` to overwrite the key for **all projects that use it**.
+        :::
 
         You can **check the configured (generated or imported) account and balances** with:
 
@@ -86,15 +95,19 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         You will need to enter your password to decrypt the private key and view the account information and balances.
 
+        :::info
+        If you set `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` as an environment variable, it overrides the keystore for `yarn account`, `yarn account:reveal-pk` and live deployments. You won't be prompted for your keystore password. In CI, you can set this variable using a secret. Keep your private key out of `.env`.
+        :::
+
         ::::details[**Reveal the private key of your deployer account (security risk)**]
 
-        To reveal the private key of your currently configured deployer account (from `.env`), you can run:
+        To reveal the private key of your currently configured deployer account, you can run:
 
         ```bash
         yarn account:reveal-pk
         ```
 
-        You will be prompted to enter the password you used during the `yarn generate` or `yarn account:import` process. The command will then display your private key in the terminal.
+        You will be prompted to enter your keystore password. The command will then display your private key in the terminal.
 
         This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
 
@@ -164,7 +177,7 @@ The deployer account is the account that will deploy your contracts. Additionall
 <Tabs stateKey="dev-tool">
     <Tab title="Hardhat">
 
-        By default `yarn deploy` will deploy all the contracts from your `packages/hardhat/contracts` folder to the local network. You can change `defaultNetwork` in `packages/hardhat/hardhat.config.ts` file.
+        By default `yarn deploy` will run the deployment scripts from your `packages/hardhat/deploy` folder on the local network. You can change `networks.default` in `packages/hardhat/hardhat.config.ts`.
 
         To deploy to a specific network, you can also use the `--network` flag:
 
@@ -173,6 +186,12 @@ The deployer account is the account that will deploy your contracts. Additionall
         ```
 
         eg: `yarn deploy --network sepolia`
+
+        :::note
+        When deploying to a live network, you'll be prompted to confirm the deployment. You can skip this confirmation with the `--skip-prompts` flag.
+
+        If you haven't configured a deployer account, you'll get a `No deployer account found` error. Live deployments no longer fall back to Hardhat account #0.
+        :::
 
     </Tab>
 
