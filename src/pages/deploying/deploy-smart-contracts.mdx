@@ -99,24 +99,23 @@ The deployer account is the account that will deploy your contracts. Additionall
         If you set `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` as an environment variable, it overrides the keystore for `yarn account`, `yarn account:reveal-pk` and live deployments. You won't be prompted for your keystore password. In CI, you can set this variable using a secret. Keep your private key out of `.env`.
         :::
 
-        <details>
-        <summary><strong>Reveal the private key of your deployer account (security risk)</strong></summary>
+        ::::details[**Reveal the private key of your deployer account (security risk)**]
 
-            To reveal the private key of your currently configured deployer account, you can run:
+        To reveal the private key of your currently configured deployer account, you can run:
 
-            ```bash
-            yarn account:reveal-pk
-            ```
+        ```bash
+        yarn account:reveal-pk
+        ```
 
-            You will be prompted to enter your keystore password. The command will then display your private key in the terminal.
+        You will be prompted to enter your keystore password. The command will then display your private key in the terminal.
 
-            This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
+        This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
 
-            :::warning
-            Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
-            :::
+        :::warning
+        Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
+        :::
 
-    </details>
+        ::::
 
     </Tab>
     <Tab title="Foundry">
@@ -151,24 +150,23 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         You will need to enter your password to decrypt the private key and view the account information and balances.
 
-        <details>
-        <summary><strong>Reveal the private key of a keystore account (security risk)</strong></summary>
+        ::::details[**Reveal the private key of a keystore account (security risk)**]
 
-            To reveal the private key of a specific keystore account, you can run:
+        To reveal the private key of a specific keystore account, you can run:
 
-            ```bash
-            yarn account:reveal-pk
-            ```
+        ```bash
+        yarn account:reveal-pk
+        ```
 
-            You will be prompted to select the keystore account and then enter the password for that keystore. The command will then display the private key in the terminal.
+        You will be prompted to select the keystore account and then enter the password for that keystore. The command will then display the private key in the terminal.
 
-            This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
+        This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
 
-            :::warning
-            Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
-            :::
+        :::warning
+        Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
+        :::
 
-        </details>
+        ::::
 
     </Tab>
 

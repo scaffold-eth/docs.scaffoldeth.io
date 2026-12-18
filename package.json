@@ -11,10 +11,10 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "vocs": "^2.3.0",
-    "waku": "^1.0.0-beta.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vocs": "^2.14.1",
+    "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -24,7 +24,7 @@
     "prettier": "3.7.4",
     "tsx": "^4",
     "typescript": "^5",
-    "vite": "^8"
+    "vite": "^8.3.4"
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387"
 }
