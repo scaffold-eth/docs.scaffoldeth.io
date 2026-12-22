@@ -90,7 +90,7 @@ function writeSkillsOverview(skills: Skill[]) {
     path.join(SKILLS_DIR, "skills.md"),
     `---
 title: Skills
-description: Reusable AI agent instructions for adding features to Scaffold-ETH 2.
+description: Agent skills for Scaffold-ETH 2, bundled alongside ETHSkills (replaces deprecated Extensions).
 ---
 
 # Skills
@@ -107,15 +107,29 @@ ${rows}
 The orchestrator skill is hosted at [\`docs.scaffoldeth.io/SKILL.md\`](https://docs.scaffoldeth.io/SKILL.md). This is the entry point AI agents use to scaffold a new SE-2 project.
 :::
 
-## Skills vs Extensions
-
-[\`Extensions\`](/extensions) and skills solve different problems. Extensions run at project creation time (\`npx create-eth@latest\`) and add boilerplate files to your project. Skills work anytime during development. Your AI agent reads the skill instructions and adapts the implementation to your existing code, instead of dumping a fixed template.
-
-The plan is to eventually migrate all extensions to skills. Skills are more flexible since the agent can adapt to your existing codebase, and they don't require changes to the CLI scaffolding pipeline.
-
 ## Creating your own Skills
 
-Add a \`SKILL.md\` in \`.agents/skills/<your-skill>/\` and reference it in your \`AGENTS.md\` Skills Index.
+For project-specific workflows, add a \`SKILL.md\` in \`.agents/skills/<your-skill>/\`. Coding agents automatically discover skills in \`.agents/skills/\`.
+
+### Integrating a protocol or library
+
+Publish a standard skill for your protocol or library. Every Scaffold-ETH 2 project ships with the \`skills\` CLI, so developers can install it directly with:
+
+\`\`\`bash
+yarn skills add <owner/repo>
+\`\`\`
+
+You don't need a Scaffold-ETH 2 extension, or even a Scaffold-ETH-specific skill. Because every SE-2 project already ships \`AGENTS.md\` and core Ethereum skills, the agent handles wiring your integration into the stack on its own.
+
+Only write a Scaffold-ETH-specific skill if your flow depends on SE-2 primitives or you have an encoded preference for how the wired-up app should look and fit into the workspace (see the [Ponder skill](/build-with-ai/ponder) for an example).
+
+## Skills vs Extensions
+
+:::warning[Deprecated]
+Extensions have been migrated in favor of Skills and are now deprecated.
+:::
+
+Existing starter extensions have been translated into the Skills above. They live in \`.agents/skills/\` alongside \`AGENTS.md\` and [ETHSkills](https://ethskills.com), so your coding agent can pull in integrations and adapt them directly to your codebase. If you are integrating a protocol or library, see [Creating your own Skills](#creating-your-own-skills).
 `,
   );
 }

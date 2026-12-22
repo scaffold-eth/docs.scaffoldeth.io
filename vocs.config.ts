@@ -22,10 +22,7 @@ const skillSidebarItems = skills.map((s) => ({
 // (the immutable deployment host), so baking that in sends RSC fetches cross-origin →
 // CORS preflight → Waku 405 → "failed to fetch" when navigating. Leaving it undefined
 // lets relative URLs resolve to whatever origin the visitor is actually on.
-const baseUrl =
-  process.env.VERCEL_ENV === "production"
-    ? "https://docs.scaffoldeth.io"
-    : undefined;
+const baseUrl = process.env.VERCEL_ENV === "production" ? "https://docs.scaffoldeth.io" : undefined;
 
 export default defineConfig({
   // Site name only. Vocs skips titleTemplate when a page title already contains it.
@@ -35,8 +32,7 @@ export default defineConfig({
   logoUrl: "/img/logo.svg",
   iconUrl: "/img/favicon.png",
   baseUrl,
-  ogImageUrl:
-    "https://vocs.dev/api/og?logo=%logo&title=%title&description=%description",
+  ogImageUrl: "https://vocs.dev/api/og?logo=%logo&title=%title&description=%description",
   // v2's Shiki bundle is strict: an unknown fence language fails the build
   // (v1 silently fell back to plaintext). Skill pages fetched from the SE-2 repo
   // use `env` fences — alias them to bash, and let anything else degrade to text.
@@ -60,6 +56,18 @@ export default defineConfig({
       destination: "/recipes/GetCurrentBalanceFromAccount",
     },
     { source: "/deploying", destination: "/deploying/deploy-smart-contracts" },
+    // HTML routes for deprecated extensions redirect here; .md twins redirect in
+    // vercel.json because Vocs's mdRouter runs before its redirects middleware.
+    {
+      source: "/extensions",
+      destination: "/build-with-ai/skills#skills-vs-extensions",
+      status: 301,
+    },
+    {
+      source: "/extensions/:path*",
+      destination: "/build-with-ai/skills#skills-vs-extensions",
+      status: 301,
+    },
   ],
   sidebar: [
     {
@@ -202,23 +210,6 @@ export default defineConfig({
     {
       text: "✅ Disable Type & Linting Error Checks",
       link: "/disable-type-linting-error-checks",
-    },
-    {
-      text: "🔌 Extensions",
-      items: [
-        {
-          text: "Overview",
-          link: "/extensions",
-        },
-        {
-          text: "How to Install",
-          link: "/extensions/howToInstall",
-        },
-        {
-          text: "Create Extensions",
-          link: "/extensions/createExtensions",
-        },
-      ],
     },
     {
       text: "🤖 Build with AI",
