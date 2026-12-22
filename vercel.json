@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/extensions.md",
+      "destination": "/build-with-ai/skills.md",
+      "statusCode": 301
+    },
+    {
+      "source": "/extensions/:path(.*)\\.md",
+      "destination": "/build-with-ai/skills.md",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
