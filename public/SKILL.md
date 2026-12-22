@@ -33,7 +33,7 @@ Read `<project-name>/AGENTS.md` (or `AGENTS.md` at the project root if you scaff
 
 ## Step 3: Read Reference Skills
 
-After the project is scaffolded and AGENTS.md is loaded, **read relevant `.agents/skills/<skill-name>/SKILL.md` file to what the user is building.**
+After the project is scaffolded and AGENTS.md is loaded, **list `.agents/skills/` and read the `SKILL.md` files relevant to what the user is building.**
 
 ## Step 4: Build the User's Idea
 

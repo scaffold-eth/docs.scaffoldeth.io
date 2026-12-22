@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SKILLS_DIR = "docs/pages/build-with-ai";
-const RAW_SKILLS_DIR = "docs/public/skills";
-const RAW_BASE =
-  "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/.agents/skills";
-const GITHUB_API =
-  "https://api.github.com/repos/scaffold-eth/scaffold-eth-2/contents/.agents/skills";
+const SKILLS_DIR = "src/pages/build-with-ai";
+const RAW_SKILLS_DIR = "public/skills";
+const RAW_BASE = "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/templates/base/.agents/skills";
+const LOCKFILE_URL =
+  "https://raw.githubusercontent.com/scaffold-eth/scaffold-eth-2/main/templates/base/skills-lock.json";
+const GITHUB_API = "https://api.github.com/repos/scaffold-eth/scaffold-eth-2/contents/templates/base/.agents/skills";
 
 export type Skill = {
   name: string;
@@ -14,11 +14,40 @@ export type Skill = {
   shortDesc: string;
 };
 
+// Title the page from the skill's own heading, minus the tail every skill repeats.
+function skillTitle(name: string, body: string): string {
+  const heading = body.match(/^#\s+(.+)$/m)?.[1]?.trim();
+  if (!heading) return name;
+  return heading.replace(/(?:\s+Integration)?\s+for Scaffold-ETH 2$/i, "").trim() || name;
+}
+
+// One-line summary for the overview table and the page meta.
+function whenToUse(description: string): string {
+  if (/^Use when /i.test(description)) {
+    return description
+      .replace(/^Use when\s+/i, "")
+      .replace(/^the user wants( to)?\s+/i, (_, to) => (to ? "you want to " : "you want "))
+      .split(/\.\s/)[0]
+      .replace(/\.$/, "");
+  }
+  return description.split(". Use when")[0];
+}
+
+async function getExternalSkillNames(): Promise<Set<string>> {
+  const res = await fetch(LOCKFILE_URL);
+  if (res.status === 404) return new Set();
+  if (!res.ok) {
+    throw new Error(`Failed to fetch skills-lock.json (${res.status})`);
+  }
+  const lock = (await res.json()) as { skills?: Record<string, unknown> };
+  return new Set(Object.keys(lock.skills ?? {}));
+}
+
 async function getSkillNames(): Promise<string[]> {
-  const res = await fetch(GITHUB_API);
+  const [res, externalSkills] = await Promise.all([fetch(GITHUB_API), getExternalSkillNames()]);
   if (!res.ok) return [];
   const dirs = (await res.json()) as { name: string; type: string }[];
-  return dirs.filter((d) => d.type === "dir").map((d) => d.name);
+  return dirs.filter((d) => d.type === "dir" && !externalSkills.has(d.name)).map((d) => d.name);
 }
 
 async function fetchAndWriteSkill(name: string): Promise<Skill | null> {
@@ -34,14 +63,16 @@ async function fetchAndWriteSkill(name: string): Promise<Skill | null> {
 
   // Extract description for Vocs meta
   const descMatch = raw.match(/description:\s*"([^"]+)"/);
-  const shortDesc = descMatch
-    ? descMatch[1].split(". Use when")[0]
-    : `${name} skill for Scaffold-ETH 2`;
+  const shortDesc = descMatch ? whenToUse(descMatch[1]) : `${name} skill for Scaffold-ETH 2`;
+  // The table header supplies "Use it when"; the page meta stands alone, so it needs it too
+  const metaDesc = descMatch && /^Use when /i.test(descMatch[1]) ? `Use it when ${shortDesc}` : shortDesc;
+
+  const title = skillTitle(name, body);
 
   // Vocs frontmatter for page meta, original frontmatter as visible code block
   fs.writeFileSync(
     path.join(SKILLS_DIR, `${name}.md`),
-    `---\ntitle: "${name}"\ndescription: "${shortDesc}"\n---\n\n\`\`\`yaml\n---\n${originalFrontmatter}\n---\n\`\`\`\n\n${body}`,
+    `---\ntitle: "${title}"\ndescription: "${metaDesc}"\n---\n\n\`\`\`yaml\n---\n${originalFrontmatter}\n---\n\`\`\`\n\n${body}`,
   );
 
   // Raw, untouched SKILL.md for agent discovery index (/.well-known/agent-skills)
@@ -49,16 +80,11 @@ async function fetchAndWriteSkill(name: string): Promise<Skill | null> {
   fs.mkdirSync(rawDir, { recursive: true });
   fs.writeFileSync(path.join(rawDir, "SKILL.md"), raw);
 
-  return { name, title: name, shortDesc };
+  return { name, title, shortDesc };
 }
 
 function writeSkillsOverview(skills: Skill[]) {
-  const rows = skills
-    .map(
-      (s) =>
-        `| [**${s.title}**](/build-with-ai/${s.name}) | ${s.shortDesc} |`,
-    )
-    .join("\n");
+  const rows = skills.map((s) => `| [**${s.title}**](/build-with-ai/${s.name}) | ${s.shortDesc} |`).join("\n");
 
   fs.writeFileSync(
     path.join(SKILLS_DIR, "skills.md"),
@@ -73,7 +99,7 @@ Skills are markdown files (\`SKILL.md\`) that teach AI agents how to add specifi
 
 ## Available Skills
 
-| Skill | What it does |
+| Skill | Use it when |
 |-------|-------------|
 ${rows}
 
@@ -102,9 +128,7 @@ function readExistingSkills(): Skill[] | null {
   // Read sidebar info from existing files
   const files = fs
     .readdirSync(SKILLS_DIR)
-    .filter(
-      (f) => f.endsWith(".md") && !["skills.md", "agents-md.md"].includes(f),
-    );
+    .filter((f) => f.endsWith(".md") && !["skills.md", "agents-md.md"].includes(f));
 
   if (files.length === 0) return null;
 
@@ -118,12 +142,15 @@ function readExistingSkills(): Skill[] | null {
 
   return files.map((f) => {
     const name = f.replace(".md", "");
-    return { name, title: name, shortDesc: "" };
+    // Read the title back from the fetched page so cached runs match cold ones.
+    const page = fs.readFileSync(path.join(SKILLS_DIR, f), "utf8");
+    const frontmatter = page.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+    const title = frontmatter.match(/^title:\s*"(.*)"$/m)?.[1] || name;
+    return { name, title, shortDesc: "" };
   });
 }
 
 export async function fetchSkills(): Promise<Skill[]> {
-  // Skip fetch if pages already exist (Vocs evaluates config multiple times)
   const existing = readExistingSkills();
   if (existing) return existing;
 

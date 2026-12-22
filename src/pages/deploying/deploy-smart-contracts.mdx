@@ -3,7 +3,7 @@ title: Deploy Smart Contracts
 description: Deploy and verify smart contracts to live networks.
 ---
 
-import { Tabs, TabItem } from "../../components/Tabs";
+import { Tab, Tabs } from "vocs";
 
 # Deploy Your Smart Contracts
 
@@ -13,9 +13,9 @@ To deploy your smart contracts to a live network, there are a few things you nee
 
 Scaffold-ETH 2 comes with a selection of predefined networks. To add your custom network:
 
-<Tabs groupId="dev-tool">
+<Tabs stateKey="dev-tool">
 
-    <TabItem value="hardhat" label="Hardhat" default>
+    <Tab title="Hardhat">
 
         Go to `packages/hardhat/hardhat.config.ts` and add your network to the `networks` object.
 
@@ -23,14 +23,15 @@ Scaffold-ETH 2 comes with a selection of predefined networks. To add your custom
         networks: {
             // ... other networks
             base: {
+                type: "http",
                 url: "https://mainnet.base.org",
                 accounts: [deployerPrivateKey]
             },
         }
         ```
 
-    </TabItem>
-    <TabItem value="foundry" label="Foundry">
+    </Tab>
+    <Tab title="Foundry">
 
         Go to `packages/foundry/foundry.toml` and add your network to the `rpc_endpoints` object.
 
@@ -40,7 +41,7 @@ Scaffold-ETH 2 comes with a selection of predefined networks. To add your custom
         base = "https://mainnet.base.org"
         ```
 
-    </TabItem>
+    </Tab>
 
 </Tabs>
 
@@ -52,9 +53,13 @@ You can also add your custom network by following the recipe [here](/recipes/add
 
 The deployer account is the account that will deploy your contracts. Additionally, the deployer account will be used to execute any function calls that are part of your deployment script.
 
-<Tabs groupId="dev-tool">
+<Tabs stateKey="dev-tool">
 
-    <TabItem value="hardhat" label="Hardhat" default>
+    <Tab title="Hardhat">
+
+        :::note
+        If you already have a deployer account in Hardhat's global keystore, you can skip the following steps.
+        :::
 
         You can **generate a random account / private key** by running:
 
@@ -62,12 +67,12 @@ The deployer account is the account that will deploy your contracts. Additionall
         yarn generate
         ```
 
-        It will automatically add the encrypted private key (`DEPLOYER_PRIVATE_KEY_ENCRYPTED`) in your `.env` file.
+        It will automatically store your private key in Hardhat's encrypted keystore. The default key name is `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY`.
 
-        You will be prompted to enter a password which will be used to encrypt your private key. <u>**Make sure to remember this password as you'll need it for future deployments and account queries.**</u>
+        You will be prompted to set a password the first time you use the keystore. <u>**Make sure to remember this password as you'll need it for future deployments and account queries.**</u>
 
         :::info
-        We are only storing the plain private key in memory, it's never stored in disk files for security reasons. Checkout the code [here](https://github.com/scaffold-eth/create-eth/blob/main/templates/solidity-frameworks/hardhat/packages/hardhat/scripts/generateAccount.ts).
+        By default, you use the same deployer account across all your Scaffold-ETH 2 Hardhat projects. If you prefer to use a different account, you can change `deployerKeyName` in `packages/hardhat/hardhat.config.ts` before generating or importing a key. Check out the code [here](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/templates/solidity-frameworks/hardhat/packages/hardhat/scripts/keystoreHelpers.ts).
         :::
 
         If you prefer to **import your private key**, run:
@@ -76,7 +81,11 @@ The deployer account is the account that will deploy your contracts. Additionall
         yarn account:import
         ```
 
-        You will get prompted to paste your private key and set the encryption password. It will store your encrypted private key in your `.env` file.
+        You will get prompted to paste your private key and enter your keystore password. It will store your encrypted private key in Hardhat's keystore.
+
+        :::warning
+        If the key already exists, `yarn generate` and `yarn account:import` will stop before prompting you. You can pass `--force` to overwrite the key for **all projects that use it**.
+        :::
 
         You can **check the configured (generated or imported) account and balances** with:
 
@@ -86,27 +95,30 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         You will need to enter your password to decrypt the private key and view the account information and balances.
 
-        <details>
-        <summary><strong>Reveal the private key of your deployer account (security risk)</strong></summary>
+        :::info
+        If you set `SCAFFOLD_ETH_DEPLOYER_PRIVATE_KEY` as an environment variable, it overrides the keystore for `yarn account`, `yarn account:reveal-pk` and live deployments. You won't be prompted for your keystore password. In CI, you can set this variable using a secret. Keep your private key out of `.env`.
+        :::
 
-            To reveal the private key of your currently configured deployer account (from `.env`), you can run:
+        ::::details[**Reveal the private key of your deployer account (security risk)**]
 
-            ```bash
-            yarn account:reveal-pk
-            ```
+        To reveal the private key of your currently configured deployer account, you can run:
 
-            You will be prompted to enter the password you used during the `yarn generate` or `yarn account:import` process. The command will then display your private key in the terminal.
+        ```bash
+        yarn account:reveal-pk
+        ```
 
-            This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
+        You will be prompted to enter your keystore password. The command will then display your private key in the terminal.
 
-            :::warning
-            Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
-            :::
+        This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
 
-    </details>
+        :::warning
+        Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
+        :::
 
-    </TabItem>
-    <TabItem value="foundry" label="Foundry">
+        ::::
+
+    </Tab>
+    <Tab title="Foundry">
 
         :::note
         If you already have a foundry keystore account, you can skip the following steps.
@@ -138,35 +150,34 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         You will need to enter your password to decrypt the private key and view the account information and balances.
 
-        <details>
-        <summary><strong>Reveal the private key of a keystore account (security risk)</strong></summary>
+        ::::details[**Reveal the private key of a keystore account (security risk)**]
 
-            To reveal the private key of a specific keystore account, you can run:
+        To reveal the private key of a specific keystore account, you can run:
 
-            ```bash
-            yarn account:reveal-pk
-            ```
+        ```bash
+        yarn account:reveal-pk
+        ```
 
-            You will be prompted to select the keystore account and then enter the password for that keystore. The command will then display the private key in the terminal.
+        You will be prompted to select the keystore account and then enter the password for that keystore. The command will then display the private key in the terminal.
 
-            This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
+        This command is especially useful if you need to **export your deployer account to another tool, wallet, or environment**.
 
-            :::warning
-            Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
-            :::
+        :::warning
+        Revealing your private key can be risky. Ensure you are in a secure environment and understand the implications. Never share your private key or commit it to version control.
+        :::
 
-        </details>
+        ::::
 
-    </TabItem>
+    </Tab>
 
 </Tabs>
 
 ## 3. Deploy your smart contract(s)
 
-<Tabs groupId="dev-tool">
-    <TabItem value="hardhat" label="Hardhat" default>
+<Tabs stateKey="dev-tool">
+    <Tab title="Hardhat">
 
-        By default `yarn deploy` will deploy all the contracts from your `packages/hardhat/contracts` folder to the local network. You can change `defaultNetwork` in `packages/hardhat/hardhat.config.ts` file.
+        By default `yarn deploy` will run the deployment scripts from your `packages/hardhat/deploy` folder on the local network. You can change `networks.default` in `packages/hardhat/hardhat.config.ts`.
 
         To deploy to a specific network, you can also use the `--network` flag:
 
@@ -176,9 +187,15 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         eg: `yarn deploy --network sepolia`
 
-    </TabItem>
+        :::note
+        When deploying to a live network, you'll be prompted to confirm the deployment. You can skip this confirmation with the `--skip-prompts` flag.
 
-    <TabItem value="foundry" label="Foundry">
+        If you haven't configured a deployer account, you'll get a `No deployer account found` error. Live deployments no longer fall back to Hardhat account #0.
+        :::
+
+    </Tab>
+
+    <Tab title="Foundry">
 
         By default, `yarn deploy` runs `Deploy.s.sol`, deploying to the local network using Anvil's 9th account (configured via `LOCALHOST_KEYSTORE_ACCOUNT` in `packages/foundry/.env`).
 
@@ -204,15 +221,15 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         The keystore must exist in `~/.foundry/keystores/`.
 
-    </TabItem>
+    </Tab>
 
 </Tabs>
 
 #### Deploy Specific Contracts
 
-<Tabs groupId="dev-tool">
+<Tabs stateKey="dev-tool">
 
-    <TabItem value="hardhat" label="Hardhat" default>
+    <Tab title="Hardhat">
 
         To deploy specific contracts, add tags to the deploy scripts in `packages/hardhat/deploy`. For example, in `01_deploy_my_contract.ts`:
 
@@ -226,8 +243,8 @@ The deployer account is the account that will deploy your contracts. Additionall
         yarn deploy --tags tagExample
         ```
 
-    </TabItem>
-    <TabItem value="foundry" label="Foundry">
+    </Tab>
+    <Tab title="Foundry">
 
         For individual contracts, create a separate deployment script in `packages/foundry/script`, e.g., `DeployMyContract.s.sol`. Run the script with:
 
@@ -237,7 +254,7 @@ The deployer account is the account that will deploy your contracts. Additionall
 
         If `--file` parameter is not specified, `Deploy.s.sol` file is used.
 
-    </TabItem>
+    </Tab>
 
 </Tabs>
 
@@ -253,9 +270,9 @@ eg: `yarn verify --network sepolia`
 
 This command **works in both Hardhat and Foundry**, verifying all the deployed contracts. However, the verification method differs depending on the Solidity framework you're using...
 
-<Tabs groupId="dev-tool">
+<Tabs stateKey="dev-tool">
 
-    <TabItem value="hardhat" label="Hardhat" default>
+    <Tab title="Hardhat">
 
         Hardhat uses [etherscan-verify from hardhat-deploy](https://www.npmjs.com/package/hardhat-deploy#4-hardhat-etherscan-verify).
 
@@ -267,13 +284,13 @@ This command **works in both Hardhat and Foundry**, verifying all the deployed c
 
         If the chain you're using is not supported by any of the verifying methods, you can add new supported chains to your chosen method, either [etherscan-verify](https://www.npmjs.com/package/hardhat-deploy#options-2) or [hardhat-verify](https://hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-verify#adding-support-for-other-networks).
 
-    </TabItem>
+    </Tab>
 
-    <TabItem value="foundry" label="Foundry">
+    <Tab title="Foundry">
 
         Foundry uses `VerifyAll.s.sol` script located in `packages/foundry/script`.
 
-    </TabItem>
+    </Tab>
 
 </Tabs>
 
@@ -283,21 +300,21 @@ By default, Scaffold-ETH 2 provides predefined API keys for popular services suc
 
 For production-grade applications, it's recommended to obtain your own API keys (to prevent rate limiting issues). You can configure these at:
 
-<Tabs groupId="dev-tool">
+<Tabs stateKey="dev-tool">
 
-    <TabItem value="hardhat" label="Hardhat" default>
+    <Tab title="Hardhat">
 
     - `ALCHEMY_API_KEY` variable in `packages/hardhat/.env` and `packages/nextjs/.env.local`. You can create API keys from the [Alchemy dashboard](https://dashboard.alchemy.com/).
     - `ETHERSCAN_API_KEY` variable in `packages/hardhat/.env` using your generated API key. You can get your key [here](https://etherscan.io/myapikey).
 
-    </TabItem>
+    </Tab>
 
-    <TabItem value="foundry" label="Foundry">
+    <Tab title="Foundry">
 
     - `ALCHEMY_API_KEY` variable in `packages/nextjs/.env.local`. You can create API keys from the [Alchemy dashboard](https://dashboard.alchemy.com/).
     - `ETHERSCAN_API_KEY` variable in `packages/foundry/.env` using your generated API key. You can get your key [here](https://etherscan.io/myapikey).
 
-    </TabItem>
+    </Tab>
 
 </Tabs>
 
