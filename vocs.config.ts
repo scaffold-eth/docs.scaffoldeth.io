@@ -48,6 +48,25 @@ export default defineConfig({
   editLink: {
     link: "https://github.com/scaffold-eth/docs.scaffoldeth.io/edit/main/src/pages/:path",
   },
+  // Labeled dropdown so "GitHub" keeps meaning the starter kit, while the docs
+  // repo is one click away from every page (desktop header + mobile menu).
+  topNav: [
+    {
+      text: "GitHub",
+      items: [
+        {
+          text: "Scaffold-ETH 2",
+          link: "https://github.com/scaffold-eth/scaffold-eth-2",
+          external: true,
+        },
+        {
+          text: "Docs",
+          link: "https://github.com/scaffold-eth/docs.scaffoldeth.io",
+          external: true,
+        },
+      ],
+    },
+  ],
   // Replaces the redirects that lived in vercel.json (now native to Vocs v2).
   redirects: [
     { source: "/quick-start", destination: "/quick-start/installation" },
