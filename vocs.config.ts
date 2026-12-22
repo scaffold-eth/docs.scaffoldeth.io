@@ -48,8 +48,6 @@ export default defineConfig({
   editLink: {
     link: "https://github.com/scaffold-eth/docs.scaffoldeth.io/edit/main/src/pages/:path",
   },
-  // Labeled dropdown so "GitHub" keeps meaning the starter kit, while the docs
-  // repo is one click away from every page (desktop header + mobile menu).
   topNav: [
     {
       text: "GitHub",
